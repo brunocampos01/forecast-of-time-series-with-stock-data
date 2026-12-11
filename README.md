@@ -1,5 +1,5 @@
 # Comparative Analysis of Techniques for Forecasting Time Series in Financial Markets
-![Python 3.6](https://img.shields.io/badge/Python-3-blue.svg)
+![Python 3.9](https://img.shields.io/badge/Python-3.9-blue.svg)
 ![License](https://img.shields.io/badge/Code%20License-MIT-blue.svg)
 ![UFSC](https://img.shields.io/badge/UFSC-TCC-blue.svg)
 
@@ -11,13 +11,13 @@
 - Pt-br: Análise Comparativa de Técnicas para a Previsão de Séries Temporais no Contexto de Mercados Financeiros
 
 ## Presentation
-[2020/2](https://github.com/brunocampos01/forecast-of-time-series-with-stock-data/blob/master/reports/tcc-apresentacao.pdf)
+[2020/2](https://github.com/brunocampos01/forecast-of-time-series-with-stock-data/blob/main/reports/tcc-apresentacao.pdf)
 
 ## Publication
 [Biblioteca UFSC](https://repositorio.ufsc.br/handle/123456789/223843)
 
 ### General Goals
-Compare the main prediction techniques for ST in the financial market context.
+Compare the main prediction techniques for TS (time series) in the financial market context.
 
 ### Specific Goals
 1. Conduct a qualitative analysis of the state of the art on TS (time series) prediction and theories in financial markets;
@@ -69,6 +69,22 @@ Compare the main prediction techniques for ST in the financial market context.
 #### How to Install Libraries
 ```
 pip install --require-hashes -r requirements.txt
+```
+
+#### How to Run
+Run the notebooks from the `notebooks/` folder, in order:
+
+| Notebook | What it does |
+|----------|--------------|
+| `01-preprocessing_data_exploration.ipynb` | Cleans `data/raw/vale3_2010-2020.csv` and writes `data/cleansing/df_vale3_cleansing.csv` |
+| `02.01-statistic_models.ipynb` | AR, ARIMA and SARIMA |
+| `02.02-machine_learning_models.ipynb` | Random Forest and SVR |
+| `02.03-deep_learning.ipynb` | LSTM on VALE3 |
+| `02.04-deep_learning-ibovespa.ipynb` | LSTM on IBOVESPA (`data/raw/ibov_04-2024.csv`) |
+
+On Windows, enable long paths before cloning (some reference file names are long):
+```
+git config --global core.longpaths true
 ```
 
 <br/>

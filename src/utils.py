@@ -1,5 +1,5 @@
 import os
-from typing import List, Dict
+from typing import Dict, Optional, Tuple
 
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -11,50 +11,56 @@ from sklearn.metrics import mean_squared_error
 from sklearn.metrics import mean_absolute_percentage_error
 
 
-def path_to_work(end_directory: str = 'notebooks') -> None:
-    curr_dir = os.path.dirname(os.path.realpath("__file__"))
+def path_to_work(end_directory: str = 'notebooks') -> str:
+    """Move the working directory to the repository root when running
+    from inside ``end_directory`` (e.g. a notebook), so relative paths
+    such as ``data/raw/...`` resolve the same way everywhere."""
+    curr_dir = os.getcwd()
 
     if curr_dir.endswith(end_directory):
         os.chdir('..')
-        return f'Changed directory to: {curr_dir}'
-    else:
-        return f'Current working directory: {curr_dir}'
+        return f'Changed directory to: {os.getcwd()}'
+    return f'Current working directory: {curr_dir}'
 
 
-def plot_box_plot(df: pd.core.frame.DataFrame, data_set_name: str,
-                  xlim=None) -> None:
+def plot_box_plot(df: pd.DataFrame, data_set_name: str,
+                  xlim: Optional[Tuple[float, float]] = None) -> None:
     """
-    Creates a seaborn boxplot including all dependent
+    Creates a horizontal seaborn boxplot including all dependent variables.
 
     Args:
+    df: Data to plot
     data_set_name: Name of title for the boxplot
-    xlim: Set upper and lower x-limits
-
-    Returns:
-        Box plot with specified data_frame, title, and x-limits
+    xlim: Set lower and upper x-limits
     """
-    if xlim is not None:
-        plt.xlim(*xlim)
-
     plt.title(f"Horizontal Boxplot {data_set_name}")
     plt.ylabel('Dependent Variables')
     plt.xlabel('Measurement x')
-    ax = sns.boxplot(data=df,
-                     orient='h',
-                     palette='Set2',
-                     notch=False)  # red squares for outliers
+    sns.boxplot(data=df, orient='h', palette='Set2', notch=False)
+
+    # Applied after plotting so seaborn's autoscale does not override it
+    if xlim is not None:
+        plt.xlim(*xlim)
 
     plt.show()
 
 
-def save_image(img: 'matplotlib', name: str,
-               path: str = 'reports/images/') -> None:
-    img.get_figure().savefig(f"reports/images/{name}.png")
+def save_image(img, name: str, path: str = 'reports/images/') -> str:
+    """Save the figure that owns ``img`` (an Axes or Figure) as PNG."""
+    os.makedirs(path, exist_ok=True)
+    file_path = os.path.join(path, f"{name}.png")
+    fig = img if isinstance(img, plt.Figure) else img.get_figure()
+    fig.savefig(file_path)
     print(f"{name} saved at {path}.")
+    return file_path
 
 
-def save_dataframe(df: pd.core.frame.DataFrame,
-                   path: str = 'data/cleansing/') -> None:
+def save_dataframe(df: pd.DataFrame,
+                   path: str = 'data/cleansing/df_vale3_cleansing.csv'
+                   ) -> None:
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
     df.to_csv(path_or_buf=path,
               sep=',',
               index=False,
@@ -62,10 +68,11 @@ def save_dataframe(df: pd.core.frame.DataFrame,
     print(f"saved data at {path}")
 
 
-def test_stationary(timeseries: pd.core.series.Series) -> None:
+def test_stationary(timeseries: pd.Series, window: int = 30) -> None:
+    """Plot rolling mean/std and run the Augmented Dickey-Fuller test."""
     # Calculate rolling statistics
-    rolmean = timeseries.rolling(window=30, center=False).mean()
-    rolstd = timeseries.rolling(window=30, center=False).std()
+    rolmean = timeseries.rolling(window=window, center=False).mean()
+    rolstd = timeseries.rolling(window=window, center=False).std()
 
     # Plot rolling statistics
     plt.figure(figsize=(10, 6))
@@ -87,22 +94,28 @@ def test_stationary(timeseries: pd.core.series.Series) -> None:
                'Number of Observations Used'],
     )
     for k, v in df_test[4].items():
-        df_output['Critical Value (%s)' % k] = v
+        df_output[f'Critical Value ({k})'] = v
 
     print(df_output)
 
 
+# Keep pytest from collecting the helper above as a test
+test_stationary.__test__ = False
+
+
 def show_result_model(
-    df_test: pd.core.frame.DataFrame,
+    df_test: pd.Series,
     y_forecast,
     model_name: str,
     dict_results: Dict,
-) -> pd.core.frame.DataFrame:
+) -> pd.DataFrame:
+    """Store MAPE (%) and MSE in ``dict_results`` and plot test vs.
+    forecast. ``y_forecast`` must be aligned with ``df_test``."""
     future_forecast = pd.DataFrame(y_forecast,
                                    index=df_test.index,
                                    columns=['previsao'])
-    mape = mean_absolute_percentage_error(df_test, y_forecast) * 100
-    mse = mean_squared_error(df_test, y_forecast, squared=True)
+    mape = mean_absolute_percentage_error(df_test, future_forecast) * 100
+    mse = mean_squared_error(df_test, future_forecast)
     dict_results[model_name] = [mape, mse]
 
     pd.concat([df_test, future_forecast], axis=1).plot()

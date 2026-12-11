@@ -94,15 +94,7 @@ env.bak/
 venv.bak/
 
 # Virtualenv
-.Python
-[Bb]in
-[Ii]nclude
-[Ll]ib
-[Ll]ib64
-[Ll]ocal
-[Ss]cripts
 pyvenv.cfg
-.venv
 pip-selfcheck.json
 
 # Spyder project settings
@@ -130,3 +122,6 @@ logs/*
 
 # data
 download_data/mini-indice_m5.tar.xz
+
+# macOS
+.DS_Store

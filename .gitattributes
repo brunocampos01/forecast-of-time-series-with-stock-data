@@ -4,8 +4,7 @@
 ###############################################################################
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
-* text=auto
-* text eol=lf
+* text=auto eol=lf
 
 # Documents
 *.doc  diff=astextplain
@@ -14,8 +13,8 @@
 *.DOCX diff=astextplain
 *.dot  diff=astextplain
 *.DOT  diff=astextplain
-*.pdf  diff=astextplain
-*.PDF  diff=astextplain
+*.pdf  -text diff=astextplain
+*.PDF  -text diff=astextplain
 *.rtf  diff=astextplain
 *.RTF  diff=astextplain
 
@@ -62,6 +61,9 @@
 *.tar           binary
 *.7z            binary
 *.ttf           binary
+
+# Extension-less PDF
+references/**/livro_box_jenkins binary
 
 ###############################################################################
 # Python
